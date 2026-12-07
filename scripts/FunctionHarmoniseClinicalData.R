@@ -277,9 +277,31 @@ HarmoniseDataTables <- function(input_data, definition_table = NULL, log_file = 
           str_length(str_extract(num_x_converted, "(?<=\\.)[0-9]+"))
         )
 
-        invalid_idx <- (!is.na(num_x) & ((as.numeric(num_x) < bounds[1] | as.numeric(num_x) > bounds[2]))) | (!is.na(num_x) & num_x_converted == "wrong_format") | (!is.na(num_x) & !is.na(accuracy) & !is.na(decimal_count) & decimal_count < accuracy) | (!is.na(num_x_converted) & num_x_converted == "wrong_format")
+        
+     
+        # Rows where contnuous value is out of range
+        invalid_idx <- (!is.na(num_x) & ((as.numeric(num_x) < bounds[1] | as.numeric(num_x) > bounds[2]))) | (!is.na(num_x) & num_x_converted == "wrong_format") | (!is.na(num_x_converted) & num_x_converted == "wrong_format")
+        # Flag rows where precision of continuous value is not as high as required
+        precision_errors <- (!is.na(num_x) & !is.na(accuracy) & !is.na(decimal_count) & decimal_count < accuracy) & !invalid_idx
 
-
+        if (any(precision_errors)) {
+          validation_log <- rbind(
+            validation_log,
+            data.frame(
+              row_in_original_data = which(precision_errors),
+              feature = var_name,
+              cleaned_feature_name = make_clean_names(var_name),
+              original_value = x[precision_errors],
+              harmonised_value = x[precision_errors],
+              explanation = explanation,
+              allowed_coding = coding,
+              missing_values_coding = missing_code,
+              warning = "Invalid value: precision inoptimal",
+              stringsAsFactors = FALSE
+            )
+          )
+        }
+        
         # Categorical
       } else if (!is.na(coding) && str_detect(coding, ",")) {
         allowed <- str_trim(unlist(str_split(coding, ",")))
@@ -336,7 +358,8 @@ HarmoniseDataTables <- function(input_data, definition_table = NULL, log_file = 
         is_harmonised_icd <- x != as.character(x_harmonised)
         is_harmonised_icd[is.na(is_harmonised_icd)] <- FALSE
 
-        invalid_idx <- !str_detect(x_harmonised, "^[A-Z][0-9]{2}\\.[0-9]{2,}$") & !(is.na(x) | x == "")
+        invalid_idx <- !(str_detect(x_harmonised, "^[A-Z][0-9]{2}$") | str_detect(x_harmonised, "^[A-Z][0-9]{2}\\.")) & !(is.na(x) | x == "")
+        imprecise_idx <- !str_detect(x_harmonised, "^[A-Z][0-9]{2}\\.[0-9]{2,}$") & !(is.na(x) | x == "") & !invalid_idx
 
         if (any(invalid_idx)) {
           is_harmonised_icd[invalid_idx] <- FALSE
@@ -359,10 +382,26 @@ HarmoniseDataTables <- function(input_data, definition_table = NULL, log_file = 
               stringsAsFactors = FALSE
             )
           )
-          
           x[is_harmonised_icd] <- x_harmonised[is_harmonised_icd]
           
         }
+          if (any(imprecise_idx)) {
+            validation_log <- rbind(
+              validation_log,
+              data.frame(
+                row_in_original_data = which(imprecise_idx),
+                feature = var_name,
+                cleaned_feature_name = make_clean_names(var_name),
+                original_value = x[imprecise_idx],
+                harmonised_value = as.character(x_harmonised[imprecise_idx]),
+                explanation = explanation,
+                allowed_coding = coding,
+                missing_values_coding = missing_code,
+                warning = "Invalid value: precision inoptimal",
+                stringsAsFactors = FALSE
+              )
+            )
+          }
       }
 
       # -----------------------------
@@ -515,7 +554,6 @@ HarmoniseDate <- function(date) {
 
   return(cleaned_date)
 }
-
 
 #' Helper function for converting long-format medication data to analysable wide format.
 #'

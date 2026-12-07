@@ -171,6 +171,7 @@ writeData(wb, "Procedural", procedural_harmonised_output$validation_log)
 
 failStyle1 <- createStyle(fontColour = "#9C0006", bgFill = "#FFC7CE")
 failStyle2 <- createStyle(fontColour = "darkgreen", bgFill = "lightgreen")
+failStyle3 <- createStyle(fontColour = "darkgreen", bgFill = "orange")
 # Create bold style
 headerStyle <- createStyle(textDecoration = "bold")
 
@@ -190,6 +191,15 @@ conditionalFormatting(
   rows = 2:(nrow(baseline_harmonised_output$validation_log) + 1),
   rule = '!="VALUE_ERROR"',
   style = failStyle2
+)
+
+conditionalFormatting(
+  wb,
+  "Baseline",
+  cols = 5,
+  rows = 2:(nrow(baseline_harmonised_output$validation_log) + 1),
+  rule = '$I2="Invalid value: precision inoptimal"',
+  style = failStyle3
 )
 
 conditionalFormatting(
