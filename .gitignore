@@ -1,0 +1,26 @@
+CMD
+.DS_Store
+ValidationFiles/Prospective_study_1_variable_definitions__complete_list_050625_errors_fixed_25032026.xlsx
+README.html
+scripts/run_harmonisation_IMSP.sh
+scripts/run_harmonisation_UMFCD.sh
+
+*.log
+output
+
+# Locally configured execution script
+run_harmonisation.sh
+
+# R session and workspace files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.rds
+*.rda
+
+# Local environment and credentials
+.env
+.env.*
+.Renviron
+
