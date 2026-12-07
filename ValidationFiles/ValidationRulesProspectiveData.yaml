@@ -1,0 +1,47 @@
+rules:
+- expr: 'date_of_enrollment > date_of_birth'
+  name: 'DateOfEnrollmentAfterBirth'
+  label: 'Date of enrollment after date of birth'
+  description: |
+    Date of enrollment must be after date of birth
+  created: 2026-04-07 12:24:00
+  meta:
+    language: validate 0.9.3.36
+    severity: error
+- expr: 'round(as.numeric(bmi), digits = 1) == round(as.numeric(weight_kg) / (as.numeric(height_cm) / 100)^2, digits = 1)'
+  name: 'ReportedBmiAlignsCalculatedBmi'
+  label: 'Reported BMI aligns calculation from height and weight'
+  description: |
+    Reported BMI is equal to the one calculated from reported height and reported weight
+  created: 2026-04-21 14:05:00
+  meta:
+    language: validate 0.9.3.36
+    severity: error
+- expr: '!(smoking_status == 3 & do_you_currently_smoke_cigarettes_cigars_e_cigarettes_pipe_or_use_snus %in% c(3, 4))'
+  name: "SmokingConsistencyCheck"
+  label: "Smoking consistency check"
+  description: |
+    If participant currently smokes (yes=1 or occasionally=2), smoking status must be active smoker (3)
+  created: 2026-04-21 14:05:00
+  meta:
+    language: validate 0.9.3.36
+    severity: error
+- expr: 'floor(time_length(interval(as.Date(date_of_birth), as.Date(date_of_enrollment)), "years")) == age'
+  name: "AgeInLineWithBirthDateAndEnrollmentDate"
+  label: "Age consistency with date of birth"
+  description: |
+    Age should be recorded on the time of enrollment
+  created: 2026-04-21 14:05:00
+  meta:
+    language: validate 0.9.3.36
+    severity: error
+- expr: 'abs(as.numeric(potassium_k) - median(as.numeric(potassium_k), na.rm = TRUE)) < mad(as.numeric(potassium_k), na.rm = TRUE) * 3'
+  name: "Potassium3MadOutlier"
+  label: "Potassium levels deviate >3MADs from the median"
+  description: |
+    Potassium levels outlier: samples that deviate more than 3 MADs from the median
+  created: 2026-04-21 14:05:00
+  meta:
+    language: validate 0.9.3.36
+    severity: error
+
